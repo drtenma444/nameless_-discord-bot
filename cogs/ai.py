@@ -17,7 +17,7 @@ from llm import SimpleClient
 
 log = logging.getLogger("nameless")
 
-MODEL = "mistralai/mistral-medium-3.5"
+MODEL = "cohere/command-a"
 NO_PINGS = discord.AllowedMentions.none()  # the AI can never ping anyone
 COOLDOWN_SECONDS = 4
 

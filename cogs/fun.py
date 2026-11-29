@@ -116,7 +116,7 @@ class Fun(commands.Cog):
 
         try:
             response = await client.chat.completions.create(
-                model="mistralai/mistral-medium-3.5",
+                model="cohere/command-a",
                 messages=messages,
                 max_tokens=120,
                 temperature=0.75

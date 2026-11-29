@@ -15,7 +15,7 @@ from checks import owner_only
 log = logging.getLogger("nameless")
 
 # Use the same model name that's in your cogs/ai.py
-MODEL = "mistralai/mistral-medium-3.5"
+MODEL = "cohere/command-a"
 
 CONFIDENCE_NEEDED = 80   # only act if the AI is at least this sure
 MIN_WORDS = 3            # ignore very short messages
