@@ -116,7 +116,7 @@ class Fun(commands.Cog):
 
         try:
             response = await client.chat.completions.create(
-                model="cohere/command-a",
+                model="cohere/command-a-plus",
                 messages=messages,
                 max_tokens=120,
                 temperature=0.75

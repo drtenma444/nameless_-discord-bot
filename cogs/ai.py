@@ -17,7 +17,7 @@ from llm import SimpleClient
 
 log = logging.getLogger("nameless")
 
-MODEL = "cohere/command-a"
+MODEL = "cohere/command-a-plus"
 NO_PINGS = discord.AllowedMentions.none()  # the AI can never ping anyone
 COOLDOWN_SECONDS = 4
 
@@ -76,11 +76,28 @@ CHAT_ABOUT_CHAT = re.compile(
     r"\b(what did you (just )?say|say that again|repeat that|what do you mean)\b", re.I
 )
 
-def with_sources(answer: str, sources: list) -> str:
-    text = answer[:1700]
+def split_text(text: str, limit: int = 1900) -> list:
+    """Cut long text into Discord-sized pieces, preferring line breaks, then spaces."""
+    parts = []
+    text = text.strip()
+    while len(text) > limit:
+        cut = text.rfind("\n", 0, limit)
+        if cut < limit // 2:
+            cut = text.rfind(" ", 0, limit)
+        if cut < limit // 2:
+            cut = limit
+        parts.append(text[:cut].rstrip())
+        text = text[cut:].lstrip()
+    if text:
+        parts.append(text)
+    return parts or [""]
+
+
+def with_sources(answer: str, sources: list) -> list:
+    text = answer
     if sources:
         text += "\n-# sources: " + " ".join(f"<{u}>" for u in sources)
-    return text
+    return split_text(text)
 
 def merge_roles(items: list) -> list:
     """Join back-to-back messages with the same role (some AI APIs need user/assistant to alternate)."""
@@ -214,7 +231,6 @@ class AI(commands.Cog):
         response = await client.chat.completions.create(
             model=MODEL,
             messages=messages,
-            max_tokens=250,
             temperature=0.65,
         )
         answer = (response.choices[0].message.content or "").strip()
@@ -234,10 +250,10 @@ class AI(commands.Cog):
             answer, sources = await self.respond(
                 interaction.guild, interaction.user, user_line, prompt
             )
-            await interaction.followup.send(
-                with_sources(answer or "hmm, i got nothing", sources),
-                allowed_mentions=NO_PINGS,
-            )
+            
+            for piece in with_sources(answer or "hmm, i got nothing", sources):
+                await interaction.followup.send(piece, allowed_mentions=NO_PINGS)
+                
         except Exception as e:
             log.exception("/chat failed")
             await interaction.followup.send(f"api error: `{e}`", ephemeral=True)
@@ -350,9 +366,10 @@ class AI(commands.Cog):
             )
             return
 
-        await message.reply(
-            with_sources(answer, sources), mention_author=False, allowed_mentions=NO_PINGS
-        )
+        pieces = with_sources(answer, sources)
+        await message.reply(pieces[0], mention_author=False, allowed_mentions=NO_PINGS)
+        for piece in pieces[1:]:
+            await message.channel.send(piece, allowed_mentions=NO_PINGS)
 
     async def cog_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
