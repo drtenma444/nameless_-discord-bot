@@ -201,6 +201,15 @@ class AI(commands.Cog):
             "each person's lines start with their name. Use them to understand follow-up "
             "questions like 'what did you say?'."
         )
+
+        if await self.bot.is_owner(user):
+            system += (
+                "\n\nThe person you're talking to right now is your owner, the one who built you. "
+                "Never insult, roast, mock or talk down to them, even as a joke. "
+                "Treat them with respect and stay on their side in banter. "
+                "Still be honest: if they're factually wrong, say so plainly and politely "
+                "instead of just agreeing."
+            )
         
         if notes:
             system += (
