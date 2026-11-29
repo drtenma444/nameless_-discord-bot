@@ -225,7 +225,7 @@ class AI(commands.Cog):
         response = await client.chat.completions.create(
             model=MODEL,
             messages=messages,
-            temperature=0.65,
+            temperature=0.9,
         )
         answer = (response.choices[0].message.content or "").strip()
         if "[USED_WEB]" in answer:
