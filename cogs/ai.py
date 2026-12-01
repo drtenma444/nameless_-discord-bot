@@ -142,12 +142,13 @@ class AI(commands.Cog):
                         {"role": "system", "content": ROUTER_PROMPT},
                         {"role": "user", "content": f"<message>{text[:400]}</message>"},
                     ],
-                    max_tokens=150,
+                    max_tokens=1000,
                     temperature=0,
                 ),
                 timeout=12,
             )
             raw = resp.choices[0].message.content or ""
+            log.info("Router raw reply: %r", raw)
             data = json.loads(re.search(r"\{.*\}", raw, re.S).group(0))
             result = {
                 "web": bool(data.get("web")),
