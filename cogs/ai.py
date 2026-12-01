@@ -131,8 +131,8 @@ class AI(commands.Cog):
         if ACTIVITY_WORDS.search(text):
             return {"web": False, "query": "", "activity": True}
         if CHAT_ABOUT_CHAT.search(text):
-                    return {}
-        if len(text.split()) < 4:
+            return {}
+        if len(text.split()) < 2:
             return {}
         try:
             resp = await asyncio.wait_for(
@@ -142,20 +142,22 @@ class AI(commands.Cog):
                         {"role": "system", "content": ROUTER_PROMPT},
                         {"role": "user", "content": f"<message>{text[:400]}</message>"},
                     ],
-                    max_tokens=60,
+                    max_tokens=150,
                     temperature=0,
                 ),
                 timeout=12,
             )
             raw = resp.choices[0].message.content or ""
             data = json.loads(re.search(r"\{.*\}", raw, re.S).group(0))
-            return {
+            result = {
                 "web": bool(data.get("web")),
                 "query": str(data.get("query") or "")[:120],
                 "activity": bool(data.get("activity")),
             }
+            log.info("Router decision for %r: %s", text[:60], result)
+            return result
         except Exception:
-            log.warning("Router check failed, answering without extras")
+            log.exception("Router check failed, answering without extras")
             return {}
 
     async def respond(self, guild, user, user_line: str, text: str, past=()):
@@ -168,9 +170,10 @@ class AI(commands.Cog):
             is_owner = await self.bot.is_owner(user)
             ok, info = websearch.reserve(user.id, is_owner)
             if not ok:
+                log.info("Web search blocked: %s", info)
                 notes.append(
-                    "If, and only if, your reply uses information from the web results above, "
-                    "end it with the exact text [USED_WEB]. Otherwise do not write that."
+                    f"NOTE: this needed a web search but you couldn't do one, because {info}. "
+                    "Tell them that casually, then answer from what you already know if you can."
                 )
             else:
                 results = await websearch.search(decision.get("query") or text)
@@ -179,6 +182,10 @@ class AI(commands.Cog):
                         f"- {r['title']} ({r['url']}): {r['content']}" for r in results
                     )
                     notes.append(f"<web_results>\n{block}\n</web_results>")
+                    notes.append(
+                        "If, and only if, your reply uses information from the web results above, "
+                        "end it with the exact text [USED_WEB]. Otherwise do not write that."
+                    )
                     sources = [r["url"] for r in results[:2] if r["url"]]
                 else:
                     websearch.refund(user.id, info)
