@@ -179,6 +179,7 @@ class AI(commands.Cog):
             else:
                 results = await websearch.search(decision.get("query") or text)
                 if results:
+                    log.info("Web results: %s", [(r["title"], r["url"]) for r in results])
                     block = "\n".join(
                         f"- {r['title']} ({r['url']}): {r['content']}" for r in results
                     )
