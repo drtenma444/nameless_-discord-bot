@@ -73,11 +73,12 @@ class StudyGuard(commands.Cog):
                             {"role": "user", "content": user_prompt},
                         ],
                         temperature=0,
-                        max_tokens=40,
+                        max_tokens=1000,
                     ),
                     timeout=15,
                 )
             raw = resp.choices[0].message.content or ""
+            log.info("Study guard raw reply: %r", raw)
             match = re.search(r"\{.*\}", raw, re.S)
             data = json.loads(match.group(0))
             return bool(data.get("off_topic")), int(data.get("confidence", 0))
