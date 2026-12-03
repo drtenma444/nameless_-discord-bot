@@ -151,7 +151,7 @@ async def search(query: str):
     payload = {
         "query": query[:300],
         "search_depth": "basic",   # basic = 1 credit
-        "max_results": 3,
+        "max_results": 5,
         "include_answer": False,
     }
     try:
@@ -171,7 +171,7 @@ async def search(query: str):
         return []
 
     results = []
-    for r in data.get("results", [])[:3]:
+    for r in data.get("results", [])[:5]:
         results.append(
             {
                 "title": str(r.get("title", ""))[:120],
