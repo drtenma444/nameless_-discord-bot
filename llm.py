@@ -43,6 +43,6 @@ class SimpleClient:
     async def _get_session(self):
         if self._session is None or self._session.closed:
             self._session = aiohttp.ClientSession(
-                timeout=aiohttp.ClientTimeout(total=30)
+                timeout=aiohttp.ClientTimeout(total=90)
             )
         return self._session
