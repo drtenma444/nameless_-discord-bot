@@ -22,8 +22,8 @@ MODEL = "cohere/command-a-plus"
 NO_PINGS = discord.AllowedMentions.none()  # the AI can never ping anyone
 COOLDOWN_SECONDS = 4
 
-HISTORY_LIMIT = 12          # how many recent messages to look at
-HISTORY_MAX_AGE = 30 * 60   # ignore messages older than 30 minutes
+HISTORY_LIMIT = 30          # how many recent messages to look at
+HISTORY_MAX_AGE = 6 * 60 * 60  # ignore messages older than 30 minutes
 
 # Initialize the xKiro client
 client = SimpleClient(
