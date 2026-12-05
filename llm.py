@@ -1,6 +1,9 @@
 from types import SimpleNamespace
 
 import aiohttp
+import logging
+
+log = logging.getLogger("nameless")
 
 
 class _Completions:
@@ -27,6 +30,8 @@ class _Completions:
             data = await resp.json()
 
         content = data["choices"][0]["message"].get("content") or ""
+        if not content:
+            log.warning("AI returned empty content: %s", str(data)[:400])
         message = SimpleNamespace(content=content)
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 

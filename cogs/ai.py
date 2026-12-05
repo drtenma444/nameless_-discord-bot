@@ -362,6 +362,12 @@ class AI(commands.Cog):
                     message.guild, message.author, user_line, text, past
                 )
             if not answer:
+                log.warning("AI gave an empty answer")
+                await message.reply(
+                    "blanked on that one, try again",
+                    mention_author=False,
+                    allowed_mentions=NO_PINGS,
+                )
                 return
         except Exception:
             log.exception("AI mention chat failed")
