@@ -58,6 +58,7 @@ class NamelessBot(commands.Bot):
             "cogs.activity",
             "cogs.reminders",
             "cogs.uno",
+            "cogs.dev",
         ]
 
         for extension in extensions:
